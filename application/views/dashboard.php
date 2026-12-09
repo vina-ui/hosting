@@ -15,7 +15,7 @@
         body {
             margin: 0; padding: 0;
             font-family: 'Inter', sans-serif;
-            background-color: #d3d1c1; /* Warna cadangan terang */
+            background-color: #d3d1c1;
             color: #1f2937;
             display: flex;
             min-height: 100vh;
@@ -25,7 +25,6 @@
         .font-militer { font-family: 'Black Ops One', sans-serif; }
         .font-mono-code { font-family: 'JetBrains Mono', monospace; }
 
-        /* CSS UNTUK GAMBAR BACKGROUND FULL */
         .bg-cover-img {
             position: fixed;
             top: 0;
@@ -36,7 +35,6 @@
             z-index: -1;
         }
 
-        /* LAYOUT UTAMA */
         .main-wrapper {
             flex: 1;
             display: flex;
@@ -52,7 +50,7 @@
             overflow-y: auto;
         }
 
-        /* GRID KPI */
+        /* GRID KPI (Desktop) */
         .kpi-grid {
             display: grid;
             grid-template-columns: repeat(4, 1fr);
@@ -68,16 +66,13 @@
             from { opacity: 0; transform: translateY(20px); }
             to { opacity: 1; transform: translateY(0); }
         }
-        .animate-enter {
-            animation: fadeUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-        }
+        .animate-enter { animation: fadeUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
         .delay-100 { animation-delay: 100ms; opacity: 0; }
         .delay-200 { animation-delay: 200ms; opacity: 0; }
         .delay-300 { animation-delay: 300ms; opacity: 0; }
 
-        /* GLASS PANEL (PUTIH TRANSPARAN) */
         .glass-panel {
-            background: rgba(255, 255, 255, 0.6); /* Putih transparan */
+            background: rgba(255, 255, 255, 0.6);
             backdrop-filter: blur(16px);
             -webkit-backdrop-filter: blur(16px);
             border: 1px solid rgba(255, 255, 255, 0.8);
@@ -96,12 +91,10 @@
             box-shadow: 0 10px 40px 0 rgba(0, 0, 0, 0.15);
         }
 
-        /* SCROLLBAR */
         .custom-scrollbar::-webkit-scrollbar { width: 6px; }
         .custom-scrollbar::-webkit-scrollbar-track { background: transparent; }
         .custom-scrollbar::-webkit-scrollbar-thumb { background: rgba(15, 23, 18, 0.2); border-radius: 4px; }
 
-        /* TEKS EMAS / GELAP */
         .text-gold {
             background: linear-gradient(to right, #b8892f, #d4af37);
             -webkit-background-clip: text;
@@ -110,26 +103,16 @@
             font-size: 1.1rem;
         }
 
-        /* GRAFIK CONTAINER */
-        .chart-container {
-            position: relative;
-            width: 100%;
-            height: 280px;
-        }
-        .chart-container-sm {
-            position: relative;
-            width: 100%;
-            height: 200px;
-        }
+        .chart-container { position: relative; width: 100%; height: 280px; }
+        .chart-container-sm { position: relative; width: 100%; height: 200px; }
 
-        /* FLEX KARTU DALAM */
         .card-flex {
             display: flex;
             justify-content: space-between;
             align-items: flex-start;
         }
 
-        /* Taruh di file <style> paling bawah */
+        /* ==== FIX MOBILE RESPONSIVE (BIAR KE BAWAH) ==== */
         @media screen and (max-width: 1024px) {
             body {
                 flex-direction: column !important;
@@ -142,27 +125,43 @@
             .content-area {
                 padding: 16px !important;
             }
-            /* Biar semua tabel bisa digeser di HP */
+
+            /* KUNCI UTAMA: Paksa semua .kpi-grid jadi 1 kolom */
+            .kpi-grid {
+                display: flex !important;
+                flex-direction: column !important;
+                grid-template-columns: 1fr !important;
+                gap: 16px !important;
+            }
+
+            /* Perkecil tinggi grafik biar ga kepanjangan di HP */
+            .chart-container { height: 220px !important; }
+            .chart-container-sm { height: 180px !important; }
+
+            /* Tabel bisa digeser */
             table {
                 display: block;
                 width: 100%;
                 overflow-x: auto;
                 white-space: nowrap;
             }
+            
+            /* Container aktivitas jangan terlalu tinggi di HP */
+            .glass-panel[style*="height: 350px"] {
+                height: auto !important;
+                max-height: 300px;
+            }
         }
     </style>
 </head>
 <body>
 
-    <!-- GANTI BACKGROUND IMAGE PAKAI TAG IMG INI -->
     <img src="<?= base_url('assets/img/bg-tni-v4.png') ?>" alt="Background TNI" class="bg-cover-img">
 
-    <!-- SIDEBAR -->
     <div style="position: relative; z-index: 20; flex-shrink: 0;">
         <?php $this->load->view('_sidebar', array('aktif' => 'dashboard')); ?>
     </div>
 
-    <!-- MAIN CONTENT -->
     <div class="main-wrapper">
         <?php $this->load->view('_topbar', array('judul' => 'Command Center')); ?>
 
@@ -171,7 +170,6 @@
             <!-- ============ RINGKASAN (KPI) ============ -->
             <section class="animate-enter">
                 <div class="kpi-grid">
-
                     <!-- Kartu 1: Surat Masuk -->
                     <a href="<?= base_url('index.php/surat') ?>" class="glass-panel">
                         <div class="card-flex">
@@ -227,7 +225,6 @@
                             </span>
                         </div>
                     </a>
-
                 </div>
             </section>
 
@@ -380,7 +377,7 @@
 
         var WARNA_MASUK = '#2563eb';
         var WARNA_KELUAR = '#059669';
-        var WARNA_TEXT = '#4b5563'; /* Teks abu-abu gelap biar kebaca di background terang */
+        var WARNA_TEXT = '#4b5563';
 
         Chart.defaults.font.family = "'Inter', sans-serif";
         Chart.defaults.font.size = 12;
