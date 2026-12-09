@@ -1,0 +1,12 @@
+# Lindungi file sensitif dari akses publik langsung.
+# .sql  = dump database (struktur + hash password) — wajib diblokir.
+# .log, .env, .git juga diblokir untuk jaga-jaga.
+<FilesMatch "\.(sql|log|env)$">
+	Require all denied
+</FilesMatch>
+
+# Blokir akses langsung ke folder .git jika ada
+<IfModule mod_rewrite.c>
+	RewriteEngine On
+	RewriteRule ^\.git - [F,L]
+</IfModule>
