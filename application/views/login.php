@@ -10,12 +10,11 @@
     <link href="https://fonts.googleapis.com/css2?family=Black+Ops+One&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <script src="https://cdn.tailwindcss.com"></script>
     <style>
-        /* 1. HAPUS background-image di body */
         body {
             margin: 0;
             padding: 0;
             font-family: 'Inter', sans-serif;
-            background-color: #d3d1c1; /* Warna cadangan */
+            background-color: #d3d1c1;
             min-height: 100vh;
             display: flex;
             align-items: center;
@@ -25,7 +24,6 @@
         
         .font-militer { font-family: 'Black Ops One', sans-serif; }
 
-        /* 2. CSS UNTUK GAMBAR BACKGROUND FULL */
         .bg-cover-img {
             position: fixed;
             top: 0;
@@ -36,13 +34,12 @@
             z-index: -1;
         }
 
-        /* 3. UBAH PANEL JADI KACA PUTIH TRANSPARAN */
         .glass-panel {
-            background: rgba(255, 255, 255, 0.15); /* Putih transparan 15% */
-            backdrop-filter: blur(20px); /* Efek kaca tebal */
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(20px);
             -webkit-backdrop-filter: blur(20px);
-            border: 1px solid rgba(255, 255, 255, 0.3); /* Border putih tipis */
-            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.3); /* Bayangan lembut */
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.3);
             animation: fadeUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
         }
 
@@ -51,7 +48,6 @@
             to { opacity: 1; transform: translateY(0) scale(1); }
         }
 
-        /* 4. ORNAMEN SUDUT EMAS */
         .corner-line {
             position: absolute;
             width: 30px;
@@ -66,7 +62,6 @@
             height: 40px;
         }
 
-        /* 5. INPUT FORM (Gelap transparan biar kebaca) */
         .input-tactical {
             background: rgba(0, 0, 0, 0.3); 
             border: 1px solid rgba(212, 175, 55, 0.4); 
@@ -81,7 +76,6 @@
         }
         .input-tactical::placeholder { color: #a3b8a6; }
 
-        /* 6. TOMBOL EMAS SHIMMER */
         .btn-shimmer {
             background: linear-gradient(90deg, #d4af37, #f3d164, #d4af37);
             background-size: 200% auto;
@@ -97,13 +91,11 @@
             transform: translateY(1px);
         }
 
-        /* Efek Logo */
         .logo-glowing {
             mix-blend-mode: screen;
             filter: drop-shadow(0px 0px 15px rgba(212, 175, 55, 0.6));
         }
 
-        /* Taruh di file <style> paling bawah */
         @media screen and (max-width: 1024px) {
             body {
                 flex-direction: column !important;
@@ -116,7 +108,6 @@
             .content-area {
                 padding: 16px !important;
             }
-            /* Biar semua tabel bisa digeser di HP */
             table {
                 display: block;
                 width: 100%;
@@ -129,10 +120,8 @@
 
 <body class="min-h-screen flex items-center justify-center p-4 sm:p-8 overflow-y-auto">
 
-    <!-- BACKGROUND PAKAI TAG IMG -->
     <img src="<?= base_url('assets/img/bg-tni-v4.png') ?>" alt="Background TNI" class="bg-cover-img">
 
-    <!-- PANEL KACA PUTIH -->
     <div class="glass-panel w-full max-w-[420px] rounded-2xl relative p-8 sm:p-10 my-auto mt-10 mb-10 z-10">
         
         <div class="corner-line top-3 left-3 border-t-2 border-l-2 rounded-tl-sm"></div>
@@ -141,7 +130,6 @@
         <div class="corner-line bottom-3 right-3 border-b-2 border-r-2 rounded-br-sm"></div>
 
         <div class="text-center mb-8 relative z-10">
-            <!-- Logo Yonif PNG + Efek Glow -->
             <div class="flex justify-center mb-2">
                 <img src="<?= base_url('assets/img/yonif.png') ?>" alt="Logo Yonif 203" class="logo-glowing h-28 w-auto object-contain">
             </div>
@@ -150,7 +138,6 @@
             <p class="text-[#2F3E2E] text-xs tracking-[0.2em] font-bold uppercase">Yonif 203 Tangerang</p>
         </div>
 
-        <!-- Teks Judul jadi gelap -->
         <h2 class="text-lg font-bold text-[#0f1712] mb-6 text-center border-b border-[#0f1712]/20 pb-3">Silakan Masuk</h2>
 
         <?php if ($this->session->flashdata('error')): ?>
@@ -165,8 +152,8 @@
             </div>
         <?php endif; ?>
 
-        <form action="<?= base_url('index.php/auth') ?>" method="POST" class="space-y-5">
-            <?= csrf_field() ?>
+        <!-- FORM LOGIN DENGAN FORM_OPEN -->
+        <?= form_open('auth', array('class' => 'space-y-5')); ?>
 
             <div>
                 <label class="block text-xs font-bold text-[#0f1712] mb-1.5 uppercase tracking-wider" for="username">Username</label>
@@ -196,7 +183,8 @@
                 type="submit">
                 Masuk
             </button>
-        </form>
+
+        <?= form_close(); ?>
 
         <div class="mt-8 text-center border-t border-[#0f1712]/20 pt-5">
             <p class="text-xs text-[#2F3E2E] font-bold">
