@@ -73,116 +73,25 @@ class Surat_keluar extends CI_Controller {
         }
         require_permission('surat_keluar', 'create', 'surat_keluar');
 
-        if (!function_exists('curl_init')) {
-            echo json_encode(array('success' => FALSE, 'error' => 'Ekstensi PHP cURL belum aktif di server.'));
-            exit;
-        }
-
-        if (empty($_FILES['scan']['tmp_name'])) {
+        if (empty($_FILES['scan'])) {
             echo json_encode(array('success' => FALSE, 'error' => 'Tidak ada gambar yang diunggah.'));
             exit;
         }
-
-        $this->config->load('ai', TRUE);
-        $api_key  = $this->config->item('openrouter_api_key', 'ai');
-        if (!$api_key) {
-            $api_key = getenv('OPENROUTER_API_KEY')
-                ?: (isset($_ENV['OPENROUTER_API_KEY']) ? $_ENV['OPENROUTER_API_KEY'] : '')
-                ?: (isset($_SERVER['OPENROUTER_API_KEY']) ? $_SERVER['OPENROUTER_API_KEY'] : '');
-        }
-        $endpoint = $this->config->item('ai_endpoint', 'ai');
-        $timeout  = max(10, min(25, (int) $this->config->item('ai_timeout', 'ai')));
-        if (!$api_key) {
-            echo json_encode(array('success' => FALSE, 'error' => 'API key AI belum dikonfigurasi di environment variable.'));
-            exit;
-        }
-
-        $allowed = array('image/jpeg', 'image/png', 'image/jpg', 'image/webp');
-        $finfo = finfo_open(FILEINFO_MIME_TYPE);
-        $mime  = finfo_file($finfo, $_FILES['scan']['tmp_name']);
-        finfo_close($finfo);
-        if (!in_array($mime, $allowed, TRUE)) {
-            echo json_encode(array('success' => FALSE, 'error' => 'File harus berupa gambar (JPG/PNG/WebP).'));
-            exit;
-        }
-        if ($_FILES['scan']['size'] > $this->config->item('ai_max_image_bytes', 'ai')) {
-            echo json_encode(array('success' => FALSE, 'error' => 'Ukuran gambar maksimal 8MB.'));
-            exit;
-        }
-
-        $data_url = 'data:' . $mime . ';base64,' . base64_encode(file_get_contents($_FILES['scan']['tmp_name']));
 
         $prompt = "Anda membaca scan/foto surat keluar sebuah kantor. Ekstrak isinya lalu kembalikan HANYA objek JSON valid "
             . "(tanpa teks lain, tanpa markdown) dengan kunci: no_surat (string), tanggal_keluar (string format YYYY-MM-DD), "
             . "tujuan (string penerima surat), perihal (string), keterangan (string ringkasan pendek). "
             . "Jika info tidak ditemukan, isi null. Gunakan bahasa Indonesia sesuai isi surat.";
 
-        $models = $this->config->item('ai_models_fallback', 'ai');
-        if (!is_array($models) || !$models) { $models = array($this->config->item('ai_model', 'ai')); }
+        $this->load->library('ai_scanner');
+        $hasil = $this->ai_scanner->scan_upload($_FILES['scan'], $prompt);
 
-        $teks = NULL;
-        $galat_daftar = array();
-        $mulai = microtime(TRUE);
-
-        foreach ($models as $m) {
-            if ((microtime(TRUE) - $mulai) > 50) { break; }
-            $payload = array(
-                'model' => $m,
-                'max_tokens' => 3000,
-                // Matikan mode berpikir (reasoning): model reasoning menghabiskan
-                // seluruh kuota token utk berpikir shg jawaban (content) bisa NULL.
-                'reasoning' => array('enabled' => FALSE),
-                'messages' => array(array(
-                    'role' => 'user',
-                    'content' => array(
-                        array('type' => 'text', 'text' => $prompt),
-                        array('type' => 'image_url', 'image_url' => array('url' => $data_url)),
-                    ),
-                )),
-            );
-            $ch = curl_init($endpoint);
-            curl_setopt_array($ch, array(
-                CURLOPT_RETURNTRANSFER => TRUE,
-                CURLOPT_CONNECTTIMEOUT => 10,
-                CURLOPT_TIMEOUT => $timeout,
-                CURLOPT_SSL_VERIFYPEER => TRUE,
-                CURLOPT_POST => TRUE,
-                CURLOPT_POSTFIELDS => json_encode($payload),
-                CURLOPT_HTTPHEADER => array(
-                    'Content-Type: application/json',
-                    'Authorization: Bearer ' . $api_key,
-                    'HTTP-Referer: ' . rtrim(base_url(), '/'),
-                    'X-Title: E-Arsip Yonif 203',
-                ),
-            ));
-            $response = curl_exec($ch);
-            $http_code = curl_getinfo($ch, CURLINFO_HTTP_CODE);
-            $curl_err  = curl_error($ch);
-            curl_close($ch);
-
-            if ($response === FALSE) { $galat_daftar[] = $m . ': ' . $curl_err; continue; }
-            $hasil = json_decode($response, TRUE);
-            if ($http_code === 200 && isset($hasil['choices'][0]['message']['content']) && trim((string) $hasil['choices'][0]['message']['content']) !== '') {
-                $teks = $hasil['choices'][0]['message']['content'];
-                break;
-            }
-            $galat_daftar[] = $m . ': ' . (isset($hasil['error']['message']) ? $hasil['error']['message'] : ('HTTP ' . $http_code));
-        }
-
-        if ($teks === NULL) {
-            echo json_encode(array('success' => FALSE, 'error' => 'Semua model AI sedang tidak tersedia. (' . implode(' | ', $galat_daftar) . ')'));
+        if (!$hasil['success']) {
+            echo json_encode($hasil);
             exit;
         }
 
-        // Ekstrak JSON (toleran terhadap teks/markdown tambahan)
-        $json = NULL;
-        if (preg_match('/\{[\s\S]*\}/', $teks, $mm)) { $json = json_decode($mm[0], TRUE); }
-        if ($json === NULL) { $json = json_decode(trim($teks), TRUE); }
-        if (!is_array($json)) {
-            echo json_encode(array('success' => FALSE, 'error' => 'AI tidak menghasilkan data terstruktur.'));
-            exit;
-        }
-
+        $json = $hasil['data'];
         echo json_encode(array(
             'success' => TRUE,
             'data' => array(
