@@ -364,7 +364,7 @@
                                                     <?php endif; ?>
 
                                                     <!-- Tombol Hapus -->
-                                                    <button type="button" onclick="bukaModalHapus('<?= base_url('index.php/surat/hapus/' . $row['id_surat']) ?>')" 
+                                                    <button type="button" onclick="bukaModalHapus(<?= html_escape(json_encode(base_url('index.php/surat/hapus/' . $row['id_surat']))) ?>, 'Hapus Surat Masuk?', <?= html_escape(json_encode('Arsip surat "' . $row['no_surat'] . '" dan file scan-nya akan dihapus permanen. Tindakan ini tidak dapat dibatalkan.')) ?>)" 
                                                         title="Hapus Surat"
                                                         style="color: #dc2626; background: rgba(220,38,38,0.1); padding: 6px; border-radius: 6px; border: 1px solid rgba(220,38,38,0.2); transition: 0.2s; cursor: pointer;"
                                                         onmouseover="this.style.background='rgba(220,38,38,0.2)'" onmouseout="this.style.background='rgba(220,38,38,0.1)'">
@@ -391,49 +391,14 @@
         </main>
     </div>
 
-    <!-- MODAL KONFIRMASI HAPUS (LIGHT MODE) -->
-    <div id="modalHapus" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/40 backdrop-blur-sm transition-opacity duration-300">
-        <div class="glass-panel" style="max-width: 420px; width: 100%; padding: 32px; border-top: 4px solid #dc2626; position: relative; text-align: center;">
-
-            <div style="width: 64px; height: 64px; background: rgba(220,38,38,0.1); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 16px auto; border: 1px solid rgba(220,38,38,0.3);">
-                <svg width="32" height="32" fill="none" viewBox="0 0 24 24" stroke="#dc2626" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01M5.07 19h13.86a2 2 0 001.74-3l-6.92-12a2 2 0 00-3.48 0l-6.92 12a2 2 0 001.74 3z" /></svg>
-            </div>
-
-            <h3 style="font-size: 1.25rem; font-weight: bold; color: #0f1712; margin-bottom: 8px;">Hapus Arsip Surat?</h3>
-            <p style="font-size: 0.9rem; color: #4b5563; margin-bottom: 24px;">Data dan file scan surat ini akan dihapus permanen. Tindakan ini tidak dapat dibatalkan.</p>
-
-            <div style="display: flex; gap: 12px; justify-content: center;">
-                <button type="button" onclick="tutupModal()" style="background: #e5e7eb; color: #4b5563; font-weight: 600; padding: 10px 24px; border-radius: 8px; border: 1px solid #d1d5db; cursor: pointer; transition: 0.3s;" onmouseover="this.style.background='#d1d5db'" onmouseout="this.style.background='#e5e7eb'">
-                    Batal
-                </button>
-                <form id="formHapus" action="" method="POST" style="margin: 0;">
-                    <?= csrf_field() ?>
-                    <button type="submit" style="background: linear-gradient(90deg, #dc2626, #b91c1c); color: #fff; font-weight: 800; padding: 10px 24px; border-radius: 8px; border: none; cursor: pointer; transition: 0.3s; text-transform: uppercase; letter-spacing: 1px;" onmouseover="this.style.transform='translateY(-2px)'; this.style.boxShadow='0 10px 20px rgba(220,38,38,0.3)';" onmouseout="this.style.transform='none'; this.style.boxShadow='none';">
-                        Hapus
-                    </button>
-                </form>
-            </div>
-        </div>
-    </div>
+    <!-- Modal Konfirmasi Hapus (dipakai bersama) -->
+    <?php $this->load->view('_modal_hapus'); ?>
 
     <!-- PDF.js -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
     <script>
         if (window.pdfjsLib) {
             pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
-        }
-
-        function bukaModalHapus(url) {
-            document.getElementById('formHapus').action = url;
-            var modal = document.getElementById('modalHapus');
-            modal.classList.remove('hidden');
-            modal.classList.add('flex');
-        }
-
-        function tutupModal() {
-            var modal = document.getElementById('modalHapus');
-            modal.classList.add('hidden');
-            modal.classList.remove('flex');
         }
     </script>
 

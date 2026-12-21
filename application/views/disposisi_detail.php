@@ -179,13 +179,11 @@
                         <a href="<?= base_url('index.php/disposisi/edit/' . $disposisi['id_disposisi']) ?>" class="btn-gold" style="padding: 10px 20px; font-size: 0.8rem;">
                             Edit Disposisi
                         </a>
-                        <form action="<?= base_url('index.php/disposisi/hapus/' . $disposisi['id_disposisi']) ?>" method="POST" style="display: inline;"
-                            onsubmit="return confirm('Hapus disposisi ini beserta riwayatnya?');">
-                            <?= csrf_field() ?>
-                            <button type="submit" style="background: rgba(220,38,38,0.1); color: #dc2626; border: 1px solid rgba(220,38,38,0.3); font-weight: 800; padding: 10px 20px; border-radius: 8px; cursor: pointer; transition: 0.3s; text-transform: uppercase; letter-spacing: 1px; font-size: 0.8rem;" onmouseover="this.style.background='rgba(220,38,38,0.2)'" onmouseout="this.style.background='rgba(220,38,38,0.1)'">
-                                Hapus
-                            </button>
-                        </form>
+                        <button type="button"
+                            onclick="bukaModalHapus(<?= html_escape(json_encode(base_url('index.php/disposisi/hapus/' . $disposisi['id_disposisi']))) ?>, 'Hapus Disposisi?', 'Disposisi ini beserta seluruh riwayat prosesnya akan dihapus permanen. Tindakan ini tidak dapat dibatalkan.')"
+                            style="background: rgba(220,38,38,0.1); color: #dc2626; border: 1px solid rgba(220,38,38,0.3); font-weight: 800; padding: 10px 20px; border-radius: 8px; cursor: pointer; transition: 0.3s; text-transform: uppercase; letter-spacing: 1px; font-size: 0.8rem;" onmouseover="this.style.background='rgba(220,38,38,0.2)'" onmouseout="this.style.background='rgba(220,38,38,0.1)'">
+                            Hapus
+                        </button>
                     </div>
                 <?php endif; ?>
             </div>
@@ -215,6 +213,9 @@
 
         </main>
     </div>
+
+    <!-- Modal Konfirmasi Hapus (dipakai bersama) -->
+    <?php $this->load->view('_modal_hapus'); ?>
 
 </body>
 </html>
