@@ -98,12 +98,10 @@
             .content-area {
                 padding: 16px !important;
             }
-            /* Biar semua tabel bisa digeser di HP */
-            table {
-                display: block;
-                width: 100%;
-                overflow-x: auto;
-                white-space: nowrap;
+            /* Biar tabel tetap rapi dengan colgroup dan bisa digeser di HP lewat wrapper overflow-x */
+            table.table-responsive {
+                display: table !important;
+                white-space: normal !important;
             }
         }
     </style>
@@ -234,7 +232,7 @@
                     </div>
                     <div>
                         <label style="display: block; font-size: 0.65rem; color: #4b5563; font-weight: 600; margin-bottom: 4px;">Kategori</label>
-                        <select name="f_kategori" class="input-tactical" style="padding: 6px 28px 6px 10px;">
+                        <select name="f_kategori" onchange="this.form.submit()" class="input-tactical" style="padding: 6px 28px 6px 10px;">
                             <option value="">Semua</option>
                             <?php foreach ($kategori as $k): ?>
                                 <option value="<?= (int) $k['id_kategori'] ?>" <?= (isset($filter['id_kategori']) && (int) $filter['id_kategori'] === (int) $k['id_kategori']) ? 'selected' : '' ?>>
@@ -245,14 +243,17 @@
                     </div>
                     <div>
                         <label style="display: block; font-size: 0.65rem; color: #4b5563; font-weight: 600; margin-bottom: 4px;">Status</label>
-                        <select name="f_status" class="input-tactical" style="padding: 6px 28px 6px 10px;">
+                        <select name="f_status" onchange="this.form.submit()" class="input-tactical" style="padding: 6px 28px 6px 10px;">
                             <option value="">Semua</option>
                             <?php foreach (array('Baru', 'Didisposisi', 'Diproses', 'Selesai') as $s): ?>
                                 <option value="<?= $s ?>" <?= (isset($filter['status']) && $filter['status'] === $s) ? 'selected' : '' ?>><?= $s ?></option>
                             <?php endforeach; ?>
                         </select>
                     </div>
-                    <a href="<?= base_url('index.php/surat') ?>" style="color: #dc2626; font-weight: 600; padding: 10px 12px; text-decoration: none; font-size: 0.8rem; transition: 0.3s;" onmouseover="this.style.color='#b91c1c'" onmouseout="this.style.color='#dc2626'">Reset</a>
+                    <div style="display: flex; gap: 8px; align-items: center;">
+                        <button type="submit" style="background: #b8892f; color: #fff; font-weight: 700; padding: 7px 14px; border-radius: 8px; border: none; cursor: pointer; font-size: 0.8rem; transition: 0.2s;" onmouseover="this.style.background='#a17626'" onmouseout="this.style.background='#b8892f'">Filter</button>
+                        <a href="<?= base_url('index.php/surat') ?>" style="background: rgba(220,38,38,0.08); border: 1px solid rgba(220,38,38,0.25); border-radius: 8px; color: #dc2626; font-weight: 600; padding: 6px 12px; text-decoration: none; font-size: 0.8rem; transition: 0.3s;" onmouseover="this.style.background='rgba(220,38,38,0.16)'" onmouseout="this.style.background='rgba(220,38,38,0.08)'">Reset</a>
+                    </div>
                 </form>
             </div>
 
@@ -261,28 +262,42 @@
 <div class="glass-panel animate-enter delay-200"
      style="padding: 0; overflow: hidden; width: 100%;">
 
-    <div style="width: 100%; overflow-x: hidden;">
+    <div style="width: 100%; overflow-x: auto;">
 
         <table class="table-responsive" style="
     width: 100%;
+    min-width: 820px;
     table-layout: fixed;
     border-collapse: collapse;
     font-size: 0.82rem;
     text-align: left;
     white-space: normal;
 ">
+                        <colgroup>
+                            <col style="width: 44px;">
+                            <col style="width: 13%;">
+                            <col style="width: 92px;">
+                            <col style="width: 13%;">
+                            <col style="width: 12%;">
+                            <col style="width: auto;">
+                            <col style="width: 96px;">
+                            <col style="width: 80px;">
+                            <?php if (user_can('surat_masuk', 'edit')): ?>
+                                <col style="width: 112px;">
+                            <?php endif; ?>
+                        </colgroup>
                         <thead style="background: rgba(255, 255, 255, 0.5); color: #0f1712; border-bottom: 1px solid rgba(0,0,0,0.1);">
                             <tr>
-                                <th style="padding: 14px 18px; font-weight: 600;">No</th>
-                                <th style="padding: 14px 18px; font-weight: 600;">No. Surat</th>
-                                <th style="padding: 14px 18px; font-weight: 600;">Tanggal</th>
-                                <th style="padding: 14px 18px; font-weight: 600;">Pengirim</th>
-                                <th style="padding: 14px 18px; font-weight: 600;">Kategori</th>
-                                <th style="padding: 14px 18px; font-weight: 600;">Perihal</th>
-                                <th style="padding: 14px 18px; font-weight: 600; text-align: center;">Status</th>
-                                <th style="padding: 14px 18px; font-weight: 600; text-align: center;">File</th>
+                                <th style="padding: 12px 6px; font-weight: 600; text-align: center;">No</th>
+                                <th style="padding: 12px 10px; font-weight: 600;">No. Surat</th>
+                                <th style="padding: 12px 10px; font-weight: 600;">Tanggal</th>
+                                <th style="padding: 12px 10px; font-weight: 600;">Pengirim</th>
+                                <th style="padding: 12px 10px; font-weight: 600;">Kategori</th>
+                                <th style="padding: 12px 12px; font-weight: 600;">Perihal</th>
+                                <th style="padding: 12px 8px; font-weight: 600; text-align: center;">Status</th>
+                                <th style="padding: 12px 8px; font-weight: 600; text-align: center;">File</th>
                                 <?php if (user_can('surat_masuk', 'edit')): ?>
-                                    <th style="padding: 14px 18px; font-weight: 600; text-align: center;">Aksi</th>
+                                    <th style="padding: 12px 8px; font-weight: 600; text-align: center;">Aksi</th>
                                 <?php endif; ?>
                             </tr>
                         </thead>
@@ -302,19 +317,19 @@
                                     $is_admin_row   = (current_role() === 'Admin');
                             ?>
                                     <tr style="border-bottom: 1px solid rgba(0,0,0,0.05); transition: 0.2s;" onmouseover="this.style.background='rgba(255,255,255,0.4)'" onmouseout="this.style.background='transparent'">
-                                        <td style="padding: 14px 18px; color: #6b7280;"><?= $no++ ?></td>
-                                        <td style="padding: 14px 18px; font-weight: 600; color: #0f1712;"><?= html_escape($row['no_surat']) ?></td>
-                                        <td style="padding: 14px 18px;"><?= date('d/m/Y', strtotime($row['tanggal_terima'])) ?></td>
-                                        <td style="padding: 14px 18px;"><?= html_escape($row['pengirim']) ?></td>
-                                        <td style="padding: 14px 18px;"><span style="background: rgba(5,150,105,0.1); border: 1px solid rgba(5,150,105,0.2); color: #059669; padding: 2px 8px; border-radius: 4px; font-size: 0.75rem; font-weight: 700;"><?= html_escape($row['nama_kategori']) ?></span></td>
-                                        <td style="padding: 14px 18px; max-width: 200px; overflow: hidden; text-overflow: ellipsis;" title="<?= html_escape($row['perihal']) ?>"><?= html_escape($row['perihal']) ?></td>
-                                        <td style="padding: 14px 18px; text-align: center;"><span style="font-size: 0.75rem; font-weight: 700; padding: 2px 8px; border-radius: 4px; <?= $badge ?>"><?= html_escape($st) ?></span></td>
-                                        <td style="padding: 14px 18px; text-align: center;">
+                                        <td style="padding: 12px 6px; color: #6b7280; text-align: center;"><?= $no++ ?></td>
+                                        <td style="padding: 12px 10px; font-weight: 600; color: #0f1712;"><?= html_escape($row['no_surat']) ?></td>
+                                        <td style="padding: 12px 10px; white-space: nowrap;"><?= date('d/m/Y', strtotime($row['tanggal_terima'])) ?></td>
+                                        <td style="padding: 12px 10px;"><?= html_escape($row['pengirim']) ?></td>
+                                        <td style="padding: 12px 10px;"><span style="display: inline-block; background: rgba(5,150,105,0.1); border: 1px solid rgba(5,150,105,0.2); color: #059669; padding: 2px 8px; border-radius: 4px; font-size: 0.72rem; font-weight: 700;"><?= html_escape($row['nama_kategori']) ?></span></td>
+                                        <td style="padding: 12px 12px; line-height: 1.45;" title="<?= html_escape($row['perihal']) ?>"><?= html_escape($row['perihal']) ?></td>
+                                        <td style="padding: 12px 8px; text-align: center;"><span style="font-size: 0.72rem; font-weight: 700; padding: 2px 8px; border-radius: 4px; <?= $badge ?>"><?= html_escape($st) ?></span></td>
+                                        <td style="padding: 12px 8px; text-align: center; white-space: nowrap;">
                                             <a href="<?= base_url('index.php/surat/download/' . $row['id_surat']) ?>" target="_blank" style="color: #2563eb; font-weight: 600; text-decoration: none; font-size: 0.8rem;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">Lihat File</a>
                                         </td>
 
                                         <?php if (user_can('surat_masuk', 'edit')): ?>
-                                            <td style="padding: 14px 18px;">
+                                            <td style="padding: 12px 8px;">
                                                 <div style="display: flex; justify-content: center; gap: 8px;">
 
                                                     <?php if (!$is_selesai_row): ?>

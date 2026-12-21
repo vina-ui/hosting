@@ -100,13 +100,6 @@
             .content-area {
                 padding: 16px !important;
             }
-            /* Biar semua tabel bisa digeser di HP */
-            table {
-                display: block;
-                width: 100%;
-                overflow-x: auto;
-                white-space: nowrap;
-            }
         }
     </style>
 </head>
@@ -137,28 +130,27 @@
                 <?php endif; ?>
             </div>
 
-            <!-- Form Tambah -->
-            <?php if (user_can('kategori', 'create')): ?>
-                <div class="glass-panel animate-enter delay-100" style="margin-bottom: 24px; border-top: 3px solid #d4af37;">
-                    <h3 class="text-gold" style="margin: 0 0 16px 0;">Tambah Kategori Baru</h3>
-                    <form action="<?= base_url('index.php/kategori/tambah') ?>" method="POST" style="display: flex; gap: 16px; flex-wrap: wrap;">
-                        <?= csrf_field() ?>
-                        <input type="text" name="nama_kategori" placeholder="Contoh: Surat Undangan" class="input-terang" required>
-                        <button type="submit" class="btn-emas">Simpan</button>
-                    </form>
-                </div>
-            <?php endif; ?>
+            <!-- Panel Tunggal: Form Tambah + Tabel Kategori -->
+            <div class="glass-panel animate-enter delay-100" style="padding: 0; overflow: hidden; border-top: 3px solid #d4af37;">
+                <?php if (user_can('kategori', 'create')): ?>
+                    <div style="padding: 20px 24px; border-bottom: 1px solid rgba(0,0,0,0.08);">
+                        <h3 class="text-gold" style="margin: 0 0 12px 0;">Tambah Kategori Baru</h3>
+                        <form action="<?= base_url('index.php/kategori/tambah') ?>" method="POST" style="display: flex; gap: 12px; flex-wrap: wrap;">
+                            <?= csrf_field() ?>
+                            <input type="text" name="nama_kategori" placeholder="Contoh: Surat Undangan" class="input-terang" required>
+                            <button type="submit" class="btn-emas">Simpan</button>
+                        </form>
+                    </div>
+                <?php endif; ?>
 
-            <!-- Tabel Data -->
-            <div class="glass-panel animate-enter delay-200" style="padding: 0; overflow: hidden;">
                 <div style="overflow-x: auto;">
-                    <table style="width: 100%; border-collapse: collapse; font-size: 0.95rem; text-align: left;">
+                    <table style="width: 100%; border-collapse: collapse; font-size: 0.92rem; text-align: left;">
                         <thead style="background: rgba(255, 255, 255, 0.4); color: #0f1712; border-bottom: 1px solid rgba(0,0,0,0.1);">
                             <tr>
-                                <th style="padding: 16px 24px; font-weight: 600; width: 80px;">No</th>
-                                <th style="padding: 16px 24px; font-weight: 600;">Nama Kategori</th>
+                                <th style="padding: 14px 12px; font-weight: 600; width: 52px; text-align: center;">No</th>
+                                <th style="padding: 14px 20px; font-weight: 600;">Nama Kategori</th>
                                 <?php if (user_can('kategori', 'edit')): ?>
-                                    <th style="padding: 16px 24px; font-weight: 600; text-align: center; width: 150px;">Aksi</th>
+                                    <th style="padding: 14px 20px; font-weight: 600; text-align: center; width: 130px;">Aksi</th>
                                 <?php endif; ?>
                             </tr>
                         </thead>
@@ -169,15 +161,15 @@
                                 foreach ($kategori as $row):
                             ?>
                                     <tr class="baris-data">
-                                        <td style="padding: 16px 24px; color: #6b7280;"><?= $no++ ?></td>
-                                        <td style="padding: 16px 24px; font-weight: 600; color: #0f1712;"><?= html_escape($row['nama_kategori']) ?></td>
+                                        <td style="padding: 14px 12px; color: #6b7280; text-align: center;"><?= $no++ ?></td>
+                                        <td style="padding: 14px 20px; font-weight: 600; color: #0f1712;"><?= html_escape($row['nama_kategori']) ?></td>
 
                                         <?php if (user_can('kategori', 'edit')): ?>
-                                            <td style="padding: 16px 24px;">
-                                                <div style="display: flex; justify-content: center; gap: 12px;">
+                                            <td style="padding: 14px 20px;">
+                                                <div style="display: flex; justify-content: center; gap: 10px;">
                                                     <a href="<?= base_url('index.php/kategori/edit/' . $row['id_kategori']) ?>"
                                                         title="Edit Kategori" class="btn-aksi btn-edit">
-                                                        <svg width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" /></svg>
+                                                        <svg width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" /></svg>
                                                     </a>
 
                                                     <form action="<?= base_url('index.php/kategori/hapus/' . $row['id_kategori']) ?>"
@@ -185,7 +177,7 @@
                                                         onsubmit="return confirm('Hapus kategori ini? Jika masih dipakai oleh arsip surat, penghapusan akan DITOLAK.');">
                                                         <?= csrf_field() ?>
                                                         <button type="submit" title="Hapus Kategori" class="btn-aksi btn-hapus">
-                                                            <svg width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" /></svg>
+                                                            <svg width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" /></svg>
                                                         </button>
                                                     </form>
                                                 </div>
@@ -197,7 +189,7 @@
                             else:
                                 ?>
                                 <tr>
-                                    <td colspan="3" style="padding: 24px; text-align: center; color: #6b7280;">Belum ada data kategori surat.</td>
+                                    <td colspan="<?= user_can('kategori', 'edit') ? '3' : '2' ?>" style="padding: 24px; text-align: center; color: #6b7280;">Belum ada data kategori surat.</td>
                                 </tr>
                             <?php endif; ?>
                         </tbody>

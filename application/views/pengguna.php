@@ -161,10 +161,10 @@
                 <table style="width: 100%; border-collapse: collapse; font-size: 0.9rem; text-align: left;">
                     <thead style="background: rgba(255, 255, 255, 0.4); color: #0f1712; border-bottom: 1px solid rgba(0,0,0,0.1);">
                         <tr>
-                            <th style="padding: 16px 24px; font-weight: 600; width: 60px;">No</th>
-                            <th style="padding: 16px 24px; font-weight: 600;">Username</th>
-                            <th style="padding: 16px 24px; font-weight: 600; text-align: center;">Peran</th>
-                            <th style="padding: 16px 24px; font-weight: 600; text-align: center; width: 150px;">Aksi</th>
+                            <th style="padding: 14px 8px; font-weight: 600; width: 48px; text-align: center;">No</th>
+                            <th style="padding: 14px 20px; font-weight: 600;">Username</th>
+                            <th style="padding: 14px 20px; font-weight: 600; text-align: center;">Peran</th>
+                            <th style="padding: 14px 20px; font-weight: 600; text-align: center; width: 140px;">Aksi</th>
                         </tr>
                     </thead>
                     <tbody style="color: #4b5563;">
@@ -174,7 +174,7 @@
                             $sendiri = ((int) $u['id_user'] === (int) current_user_id());
                         ?>
                             <tr class="baris-data">
-                                <td style="padding: 16px 24px; color: #6b7280;"><?= $no++ ?></td>
+                                <td style="padding: 14px 8px; color: #6b7280; text-align: center;"><?= $no++ ?></td>
                                 <td style="padding: 16px 24px; font-weight: 600; color: #0f1712;">
                                     <?= html_escape($u['username']) ?>
                                     <?php if ($sendiri): ?><span style="font-size: 0.7rem; color: #6b7280; font-weight: normal; margin-left: 8px;">(Anda)</span><?php endif; ?>

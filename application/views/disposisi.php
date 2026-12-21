@@ -84,13 +84,6 @@
             .content-area {
                 padding: 16px !important;
             }
-            /* Biar semua tabel bisa digeser di HP */
-            table {
-                display: block;
-                width: 100%;
-                overflow-x: auto;
-                white-space: nowrap;
-            }
         }
     </style>
 </head>
@@ -144,16 +137,16 @@
             <!-- Tabel Data -->
             <div class="glass-panel animate-enter delay-200" style="padding: 0; overflow: hidden;">
                 <div style="overflow-x: auto;">
-                    <table style="width: 100%; border-collapse: collapse; font-size: 0.85rem; text-align: left; white-space: nowrap;">
+                    <table style="width: 100%; border-collapse: collapse; font-size: 0.85rem; text-align: left;">
                         <thead style="background: rgba(255, 255, 255, 0.5); color: #0f1712; border-bottom: 1px solid rgba(0,0,0,0.1);">
                             <tr>
-                                <th style="padding: 14px 18px; font-weight: 600;">No</th>
-                                <th style="padding: 14px 18px; font-weight: 600;">No. Surat</th>
-                                <th style="padding: 14px 18px; font-weight: 600;">Instruksi</th>
-                                <th style="padding: 14px 18px; font-weight: 600;">Penanggung Jawab</th>
-                                <th style="padding: 14px 18px; font-weight: 600; text-align: center;">Tenggat</th>
-                                <th style="padding: 14px 18px; font-weight: 600; text-align: center;">Status</th>
-                                <th style="padding: 14px 18px; font-weight: 600; text-align: center;">Aksi</th>
+                                <th style="padding: 12px 6px; font-weight: 600; width: 44px; text-align: center;">No</th>
+                                <th style="padding: 12px 12px; font-weight: 600; width: 15%;">No. Surat</th>
+                                <th style="padding: 12px 12px; font-weight: 600;">Instruksi</th>
+                                <th style="padding: 12px 12px; font-weight: 600; width: 18%;">Penanggung Jawab</th>
+                                <th style="padding: 12px 10px; font-weight: 600; text-align: center; width: 105px;">Tenggat</th>
+                                <th style="padding: 12px 10px; font-weight: 600; text-align: center; width: 105px;">Status</th>
+                                <th style="padding: 12px 10px; font-weight: 600; text-align: center; width: 76px;">Aksi</th>
                             </tr>
                         </thead>
                         <tbody style="color: #4b5563;">
@@ -165,11 +158,11 @@
                                 $terlambat = (!empty($d['tenggat']) && $d['status'] !== 'Selesai' && $d['tenggat'] < date('Y-m-d'));
                             ?>
                                 <tr style="border-bottom: 1px solid rgba(0,0,0,0.05); transition: 0.2s;" onmouseover="this.style.background='rgba(255,255,255,0.4)'" onmouseout="this.style.background='transparent'">
-                                    <td style="padding: 14px 18px; color: #6b7280;"><?= $no++ ?></td>
-                                    <td style="padding: 14px 18px; font-weight: 600; color: #0f1712;"><?= html_escape($d['no_surat']) ?></td>
-                                    <td style="padding: 14px 18px; max-width: 200px; overflow: hidden; text-overflow: ellipsis;" title="<?= html_escape($d['instruksi']) ?>"><?= html_escape($d['instruksi']) ?></td>
-                                    <td style="padding: 14px 18px;"><?= html_escape($d['nama_penanggung']) ?></td>
-                                    <td style="padding: 14px 18px; text-align: center;">
+                                    <td style="padding: 12px 6px; color: #6b7280; text-align: center;"><?= $no++ ?></td>
+                                    <td style="padding: 12px 12px; font-weight: 600; color: #0f1712;"><?= html_escape($d['no_surat']) ?></td>
+                                    <td style="padding: 12px 12px; line-height: 1.45; white-space: normal;" title="<?= html_escape($d['instruksi']) ?>"><?= html_escape($d['instruksi']) ?></td>
+                                    <td style="padding: 12px 12px;"><?= html_escape($d['nama_penanggung']) ?></td>
+                                    <td style="padding: 12px 10px; text-align: center; white-space: nowrap;">
                                         <?php if (!empty($d['tenggat'])): ?>
                                             <span style="font-weight: 600; <?= $terlambat ? 'color: #dc2626;' : 'color: #4b5563;' ?>">
                                                 <?= date('d/m/Y', strtotime($d['tenggat'])) ?>

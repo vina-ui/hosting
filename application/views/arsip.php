@@ -67,13 +67,14 @@
         /* Tabel arsip: fixed layout, kolom proporsional, tanpa scroll horizontal */
         .tbl-arsip { width: 100%; border-collapse: collapse; font-size: 0.85rem; text-align: left; table-layout: fixed; }
         .tbl-arsip th { padding: 10px 12px; font-weight: 600; }
-        .tbl-arsip td { padding: 10px 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-        .tbl-arsip col.c-no    { width: 17%; }
-        .tbl-arsip col.c-tgl   { width: 12%; }
-        .tbl-arsip col.c-pihak { width: 19%; }
+        .tbl-arsip td { padding: 10px 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; vertical-align: middle; }
+        .tbl-arsip td.col-hal { white-space: normal; line-height: 1.45; }
+        .tbl-arsip col.c-no    { width: 15%; }
+        .tbl-arsip col.c-tgl   { width: 10%; }
+        .tbl-arsip col.c-pihak { width: 16%; }
         .tbl-arsip col.c-hal   { width: auto; }
-        .tbl-arsip col.c-st    { width: 13%; }
-        .tbl-arsip col.c-aksi  { width: 9%; }
+        .tbl-arsip col.c-st    { width: 11%; }
+        .tbl-arsip col.c-aksi  { width: 8%; }
 
         /* Taruh di file <style> paling bawah */
         @media screen and (max-width: 1024px) {
@@ -170,7 +171,7 @@
                                         <td style="font-weight: 600; color: #0f1712;" title="<?= html_escape($m['no_surat']) ?>"><?= html_escape($m['no_surat']) ?></td>
                                         <td><?= !empty($m['tanggal_surat']) ? date('d/m/Y', strtotime($m['tanggal_surat'])) : date('d/m/Y', strtotime($m['tanggal_terima'])) ?></td>
                                         <td title="<?= html_escape($m['pengirim']) ?>"><?= html_escape($m['pengirim']) ?></td>
-                                        <td title="<?= html_escape($m['perihal']) ?>"><?= html_escape($m['perihal']) ?></td>
+                                        <td class="col-hal" title="<?= html_escape($m['perihal']) ?>"><?= html_escape($m['perihal']) ?></td>
                                         <td style="text-align: center;"><span style="font-size: 0.75rem; font-weight: 700; padding: 2px 8px; border-radius: 4px; <?= $badge ?>"><?= html_escape($st) ?></span></td>
                                         <td style="text-align: center;">
                                             <a href="<?= base_url('index.php/arsip/detail/masuk/' . $m['id_surat']) ?>" style="color: #2563eb; font-weight: 600; text-decoration: underline; font-size: 0.8rem;" onmouseover="this.style.color='#1d4ed8'" onmouseout="this.style.color='#2563eb'">Detail</a>
@@ -217,7 +218,7 @@
                                         <td style="font-weight: 600; color: #0f1712;" title="<?= html_escape($k['no_surat']) ?>"><?= html_escape($k['no_surat']) ?></td>
                                         <td><?= date('d/m/Y', strtotime($k['tanggal_keluar'])) ?></td>
                                         <td title="<?= html_escape($k['tujuan']) ?>"><?= html_escape($k['tujuan']) ?></td>
-                                        <td title="<?= html_escape($k['perihal']) ?>"><?= html_escape($k['perihal']) ?></td>
+                                        <td class="col-hal" title="<?= html_escape($k['perihal']) ?>"><?= html_escape($k['perihal']) ?></td>
                                         <td style="text-align: center;"><span style="font-size: 0.75rem; font-weight: 700; padding: 2px 8px; border-radius: 4px; <?= $badge ?>"><?= html_escape($st) ?></span></td>
                                         <td style="text-align: center;">
                                             <a href="<?= base_url('index.php/arsip/detail/keluar/' . $k['id_surat_keluar']) ?>" style="color: #2563eb; font-weight: 600; text-decoration: underline; font-size: 0.8rem;" onmouseover="this.style.color='#1d4ed8'" onmouseout="this.style.color='#2563eb'">Detail</a>
