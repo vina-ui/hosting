@@ -121,62 +121,56 @@ class Surat_keluar extends CI_Controller {
         if (!is_array($models) || !$models) { $models = array($this->config->item('ai_model', 'ai')); }
 
         $teks = NULL;
-        $galat_terakhir = '';
+        $galat_daftar = array();
         $mulai = microtime(TRUE);
 
-        for ($siklus = 1; $siklus <= 2 && $teks === NULL; $siklus++) {
-            if ($siklus > 1) {
-                if ((microtime(TRUE) - $mulai) > 35) { break; }
-                sleep(1);
-            }
-            foreach ($models as $m) {
-                if ((microtime(TRUE) - $mulai) > 45) { break 2; }
-                $payload = array(
-                    'model' => $m,
-                    'max_tokens' => 3000,
-                    // Matikan mode berpikir (reasoning): model reasoning menghabiskan
-                    // seluruh kuota token utk berpikir shg jawaban (content) bisa NULL.
-                    'reasoning' => array('enabled' => FALSE),
-                    'messages' => array(array(
-                        'role' => 'user',
-                        'content' => array(
-                            array('type' => 'text', 'text' => $prompt),
-                            array('type' => 'image_url', 'image_url' => array('url' => $data_url)),
-                        ),
-                    )),
-                );
-                $ch = curl_init($endpoint);
-                curl_setopt_array($ch, array(
-                    CURLOPT_RETURNTRANSFER => TRUE,
-                    CURLOPT_CONNECTTIMEOUT => 10,
-                    CURLOPT_TIMEOUT => $timeout,
-                    CURLOPT_SSL_VERIFYPEER => TRUE,
-                    CURLOPT_POST => TRUE,
-                    CURLOPT_POSTFIELDS => json_encode($payload),
-                    CURLOPT_HTTPHEADER => array(
-                        'Content-Type: application/json',
-                        'Authorization: Bearer ' . $api_key,
-                        'HTTP-Referer: ' . rtrim(base_url(), '/'),
-                        'X-Title: E-Arsip Yonif 203',
+        foreach ($models as $m) {
+            if ((microtime(TRUE) - $mulai) > 50) { break; }
+            $payload = array(
+                'model' => $m,
+                'max_tokens' => 3000,
+                // Matikan mode berpikir (reasoning): model reasoning menghabiskan
+                // seluruh kuota token utk berpikir shg jawaban (content) bisa NULL.
+                'reasoning' => array('enabled' => FALSE),
+                'messages' => array(array(
+                    'role' => 'user',
+                    'content' => array(
+                        array('type' => 'text', 'text' => $prompt),
+                        array('type' => 'image_url', 'image_url' => array('url' => $data_url)),
                     ),
-                ));
-                $response = curl_exec($ch);
-                $http_code = curl_getinfo($ch, CURLINFO_HTTP_CODE);
-                $curl_err  = curl_error($ch);
-                curl_close($ch);
+                )),
+            );
+            $ch = curl_init($endpoint);
+            curl_setopt_array($ch, array(
+                CURLOPT_RETURNTRANSFER => TRUE,
+                CURLOPT_CONNECTTIMEOUT => 10,
+                CURLOPT_TIMEOUT => $timeout,
+                CURLOPT_SSL_VERIFYPEER => TRUE,
+                CURLOPT_POST => TRUE,
+                CURLOPT_POSTFIELDS => json_encode($payload),
+                CURLOPT_HTTPHEADER => array(
+                    'Content-Type: application/json',
+                    'Authorization: Bearer ' . $api_key,
+                    'HTTP-Referer: ' . rtrim(base_url(), '/'),
+                    'X-Title: E-Arsip Yonif 203',
+                ),
+            ));
+            $response = curl_exec($ch);
+            $http_code = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+            $curl_err  = curl_error($ch);
+            curl_close($ch);
 
-                if ($response === FALSE) { $galat_terakhir = 'Gagal terhubung ke layanan AI: ' . $curl_err; continue; }
-                $hasil = json_decode($response, TRUE);
-                if ($http_code === 200 && isset($hasil['choices'][0]['message']['content'])) {
-                    $teks = $hasil['choices'][0]['message']['content'];
-                    break 2;
-                }
-                $galat_terakhir = isset($hasil['error']['message']) ? $hasil['error']['message'] : ('Respons tidak valid (HTTP ' . $http_code . ') dari ' . $m);
+            if ($response === FALSE) { $galat_daftar[] = $m . ': ' . $curl_err; continue; }
+            $hasil = json_decode($response, TRUE);
+            if ($http_code === 200 && isset($hasil['choices'][0]['message']['content']) && trim((string) $hasil['choices'][0]['message']['content']) !== '') {
+                $teks = $hasil['choices'][0]['message']['content'];
+                break;
             }
+            $galat_daftar[] = $m . ': ' . (isset($hasil['error']['message']) ? $hasil['error']['message'] : ('HTTP ' . $http_code));
         }
 
         if ($teks === NULL) {
-            echo json_encode(array('success' => FALSE, 'error' => 'Semua model AI sedang tidak tersedia. ' . $galat_terakhir));
+            echo json_encode(array('success' => FALSE, 'error' => 'Semua model AI sedang tidak tersedia. (' . implode(' | ', $galat_daftar) . ')'));
             exit;
         }
 

@@ -11,13 +11,15 @@ if (!$openrouter_key && isset($_SERVER['OPENROUTER_API_KEY'])) {
 }
 
 $config['openrouter_api_key'] = $openrouter_key ?: '';
-$config['ai_model'] = 'nvidia/nemotron-3.5-super-vl:free';
+$config['ai_model'] = 'google/gemma-4-26b-a4b-it:free';
 $config['ai_endpoint'] = 'https://openrouter.ai/api/v1/chat/completions';
-$config['ai_timeout'] = 25;
+$config['ai_timeout'] = 20;
 $config['ai_max_image_bytes'] = 8388608; // 8MB
 
 $config['ai_models_fallback'] = array(
-    'nvidia/nemotron-3.5-super-vl:free',
+    'google/gemma-4-26b-a4b-it:free',
     'google/gemma-4-31b-it:free',
-    'allenai/molmo-2-8b:free'
+    'nvidia/nemotron-3.5-super-vl:free',
+    'nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free',
+    'openrouter/free',
 );

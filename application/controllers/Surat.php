@@ -135,20 +135,13 @@ class Surat extends CI_Controller
             $models = array($model);
         }
         $teks = NULL;
-        $galat_terakhir = '';
+        $galat_daftar = array();
         $mulai = microtime(TRUE);
 
-        // Coba rantai model sampai 2 siklus dengan batas total waktu agar tidak kena proxy/PHP timeout
-        for ($siklus = 1; $siklus <= 2 && $teks === NULL; $siklus++) {
-            if ($siklus > 1) {
-                if ((microtime(TRUE) - $mulai) > 35) {
-                    break;
-                }
-                sleep(1); // jeda sebentar sebelum percobaan ulang
-            }
+        // Coba rantai model aktif dengan batas total waktu agar tidak kena proxy/PHP timeout
         foreach ($models as $m) {
-        if ((microtime(TRUE) - $mulai) > 45) {
-            break 2;
+        if ((microtime(TRUE) - $mulai) > 50) {
+            break;
         }
         $payload = array(
             'model'       => $m,
@@ -189,26 +182,25 @@ class Surat extends CI_Controller
         curl_close($ch);
 
         if ($response === FALSE) {
-            $galat_terakhir = 'Gagal terhubung ke layanan AI: ' . $curl_err;
+            $galat_daftar[] = $m . ': ' . $curl_err;
             continue;
         }
 
         $hasil = json_decode($response, TRUE);
 
-        if ($http_code === 200 && isset($hasil['choices'][0]['message']['content'])) {
+        if ($http_code === 200 && isset($hasil['choices'][0]['message']['content']) && trim((string) $hasil['choices'][0]['message']['content']) !== '') {
             $teks = $hasil['choices'][0]['message']['content'];
-            break 2; // keluar dari foreach maupun for retry
+            break;
         }
 
         // Gagal (mis. rate-limit 429) — catat lalu coba model berikutnya
-        $galat_terakhir = isset($hasil['error']['message'])
+        $galat_daftar[] = $m . ': ' . (isset($hasil['error']['message'])
             ? $hasil['error']['message']
-            : ('Respons tidak valid (HTTP ' . $http_code . ') dari ' . $m);
+            : ('HTTP ' . $http_code));
         }
-        } // tutup for retry
 
         if ($teks === NULL) {
-            echo json_encode(array('success' => FALSE, 'error' => 'Semua model AI sedang tidak tersedia. ' . $galat_terakhir));
+            echo json_encode(array('success' => FALSE, 'error' => 'Semua model AI sedang tidak tersedia. (' . implode(' | ', $galat_daftar) . ')'));
             exit;
         }
 
