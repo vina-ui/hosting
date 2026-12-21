@@ -21,6 +21,18 @@ if (!function_exists('_ai_env')) {
     }
 }
 
+$config['openai_base_url']    = _ai_env('OPENAI_BASE_URL') ?: 'https://aww.zatest11.my.id/v1';
+$config['openai_api_key']     = _ai_env('OPENAI_API_KEY');
+$openai_models = array(
+    'ag/gemini-4-hydrogen-high',
+    'ag/gemini-4-hydrogen',
+);
+if (_ai_env('OPENAI_MODEL') !== '') {
+    array_unshift($openai_models, _ai_env('OPENAI_MODEL'));
+    $openai_models = array_values(array_unique($openai_models));
+}
+$config['openai_models']      = $openai_models;
+
 $config['gemini_api_key']     = _ai_env('GEMINI_API_KEY');
 $config['gemini_models']      = array('gemini-2.5-flash', 'gemini-2.0-flash');
 
@@ -31,7 +43,7 @@ $config['groq_models']        = array('meta-llama/llama-4-scout-17b-16e-instruct
 $config['openrouter_api_key'] = _ai_env('OPENROUTER_API_KEY');
 $config['ai_model']           = _ai_env('OPENROUTER_MODEL') ?: 'google/gemma-4-26b-a4b-it:free';
 $config['ai_endpoint']        = 'https://openrouter.ai/api/v1/chat/completions';
-$config['ai_timeout']         = 20;
+$config['ai_timeout']         = 30;
 $config['ai_max_image_bytes'] = 8388608; // 8MB
 
 $or_models = array(

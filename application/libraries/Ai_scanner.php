@@ -38,20 +38,42 @@ class Ai_scanner
             return array('success' => FALSE, 'error' => 'Ukuran gambar maksimal 8MB.');
         }
 
+        $openai_key     = $this->_cfg_or_env('openai_api_key', 'OPENAI_API_KEY');
+        $openai_base    = $this->_cfg_or_env('openai_base_url', 'OPENAI_BASE_URL');
         $gemini_key     = $this->_cfg_or_env('gemini_api_key', 'GEMINI_API_KEY');
         $groq_key       = $this->_cfg_or_env('groq_api_key', 'GROQ_API_KEY');
         $openrouter_key = $this->_cfg_or_env('openrouter_api_key', 'OPENROUTER_API_KEY');
 
-        if (!$gemini_key && !$groq_key && !$openrouter_key) {
-            return array('success' => FALSE, 'error' => 'API key AI belum dikonfigurasi (GEMINI_API_KEY / GROQ_API_KEY / OPENROUTER_API_KEY).');
+        if (!$openai_key && !$gemini_key && !$groq_key && !$openrouter_key) {
+            return array('success' => FALSE, 'error' => 'API key AI belum dikonfigurasi (OPENAI_API_KEY / GEMINI_API_KEY / GROQ_API_KEY / OPENROUTER_API_KEY).');
         }
 
         $b64      = base64_encode(file_get_contents($file['tmp_name']));
         $data_url = 'data:' . $mime . ';base64,' . $b64;
-        $timeout  = max(10, min(25, (int) $this->CI->config->item('ai_timeout', 'ai')));
+        $timeout  = max(10, min(35, (int) $this->CI->config->item('ai_timeout', 'ai')));
         $mulai    = microtime(TRUE);
         $galat    = array();
         $teks     = NULL;
+
+        // 0. Prioritas: Custom OpenAI-compatible endpoint (jika OPENAI_API_KEY diisi)
+        if ($openai_key && $openai_base && $teks === NULL) {
+            $openai_endpoint = rtrim($openai_base, '/') . '/chat/completions';
+            $openai_models   = $this->CI->config->item('openai_models', 'ai');
+            if (!is_array($openai_models) || !$openai_models) {
+                $openai_models = array('ag/gemini-4-hydrogen-high', 'ag/gemini-4-hydrogen');
+            }
+            foreach ($openai_models as $om) {
+                if ((microtime(TRUE) - $mulai) > 50) {
+                    break;
+                }
+                $res = $this->_panggil_openai_compat($openai_endpoint, $openai_key, $om, $prompt, $data_url, $timeout, FALSE, array());
+                if ($res['ok']) {
+                    $teks = $res['text'];
+                    break;
+                }
+                $galat[] = $om . ': ' . $res['error'];
+            }
+        }
 
         // 1. Prioritas: Google Gemini API langsung
         if ($gemini_key && $teks === NULL) {
@@ -231,6 +253,7 @@ class Ai_scanner
         $headers = array_merge(array(
             'Content-Type: application/json',
             'Authorization: Bearer ' . $api_key,
+            'User-Agent: Mozilla/5.0',
         ), $extra_headers);
 
         $ch = curl_init($endpoint);
@@ -259,6 +282,14 @@ class Ai_scanner
             }
         }
 
+        // Dukungan respons SSE streaming (data: {...}) bila endpoint mengembalikan chunk meski non-stream
+        if ($http_code === 200 && strpos($response, 'data:') !== FALSE) {
+            $sse_txt = $this->_ekstrak_sse($response);
+            if (trim($sse_txt) !== '') {
+                return array('ok' => TRUE, 'text' => $sse_txt);
+            }
+        }
+
         $err = isset($hasil['error']['message']) ? $hasil['error']['message'] : ('HTTP ' . $http_code);
         if (isset($hasil['error']['metadata']['raw'])) {
             $raw = is_string($hasil['error']['metadata']['raw'])
@@ -269,6 +300,29 @@ class Ai_scanner
             }
         }
         return array('ok' => FALSE, 'error' => $err);
+    }
+
+    private function _ekstrak_sse($response)
+    {
+        $gabung = '';
+        $baris = preg_split("/\r\n|\n|\r/", $response);
+        foreach ($baris as $line) {
+            $line = trim($line);
+            if (strpos($line, 'data:') !== 0) {
+                continue;
+            }
+            $json_str = trim(substr($line, 5));
+            if ($json_str === '' || $json_str === '[DONE]') {
+                continue;
+            }
+            $chunk = json_decode($json_str, TRUE);
+            if (isset($chunk['choices'][0]['delta']['content'])) {
+                $gabung .= $chunk['choices'][0]['delta']['content'];
+            } elseif (isset($chunk['choices'][0]['message']['content'])) {
+                $gabung .= $chunk['choices'][0]['message']['content'];
+            }
+        }
+        return $gabung;
     }
 
     private function _ekstrak_json($teks)
