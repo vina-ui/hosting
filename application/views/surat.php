@@ -527,7 +527,15 @@
             fd.append(csrfName, csrfHash);
 
             fetch(urlScan, { method: 'POST', body: fd, credentials: 'same-origin' })
-                .then(function (r) { return r.json(); })
+                .then(function (r) {
+                    return r.text().then(function (txt) {
+                        try {
+                            return JSON.parse(txt);
+                        } catch (e) {
+                            return { success: false, error: 'Respons server tidak valid (HTTP ' + r.status + ').' };
+                        }
+                    });
+                })
                 .then(function (j) {
                     btnAi.disabled = false;
                     btnUlang.disabled = false;
@@ -537,7 +545,11 @@
                         btnUlang.classList.remove('hidden');
                         if (j.csrf) csrfHash = j.csrf;
                     } else {
-                        statusAi.innerHTML = '<span style="color:#dc2626; font-weight:600;">✕ ' + (j.error || 'Gagal membaca scan.') + '</span>';
+                        var errSpan = document.createElement('span');
+                        errSpan.style.cssText = 'color:#dc2626; font-weight:600;';
+                        errSpan.textContent = '✕ ' + (j.error || 'Gagal membaca scan.');
+                        statusAi.innerHTML = '';
+                        statusAi.appendChild(errSpan);
                         btnUlang.classList.remove('hidden');
                     }
                 })

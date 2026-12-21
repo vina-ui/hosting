@@ -65,12 +65,18 @@ class Surat_keluar extends CI_Controller {
     public function baca_scan()
     {
         header('Content-Type: application/json; charset=utf-8');
+        @set_time_limit(120);
 
         if (strtoupper($this->input->method()) !== 'POST') {
             echo json_encode(array('success' => FALSE, 'error' => 'Metode tidak diizinkan.'));
             exit;
         }
         require_permission('surat_keluar', 'create', 'surat_keluar');
+
+        if (!function_exists('curl_init')) {
+            echo json_encode(array('success' => FALSE, 'error' => 'Ekstensi PHP cURL belum aktif di server.'));
+            exit;
+        }
 
         if (empty($_FILES['scan']['tmp_name'])) {
             echo json_encode(array('success' => FALSE, 'error' => 'Tidak ada gambar yang diunggah.'));
@@ -79,10 +85,15 @@ class Surat_keluar extends CI_Controller {
 
         $this->config->load('ai', TRUE);
         $api_key  = $this->config->item('openrouter_api_key', 'ai');
-        $endpoint = $this->config->item('ai_endpoint', 'ai');
-        $timeout  = (int) $this->config->item('ai_timeout', 'ai');
         if (!$api_key) {
-            echo json_encode(array('success' => FALSE, 'error' => 'API key AI belum dikonfigurasi.'));
+            $api_key = getenv('OPENROUTER_API_KEY')
+                ?: (isset($_ENV['OPENROUTER_API_KEY']) ? $_ENV['OPENROUTER_API_KEY'] : '')
+                ?: (isset($_SERVER['OPENROUTER_API_KEY']) ? $_SERVER['OPENROUTER_API_KEY'] : '');
+        }
+        $endpoint = $this->config->item('ai_endpoint', 'ai');
+        $timeout  = max(10, min(25, (int) $this->config->item('ai_timeout', 'ai')));
+        if (!$api_key) {
+            echo json_encode(array('success' => FALSE, 'error' => 'API key AI belum dikonfigurasi di environment variable.'));
             exit;
         }
 
@@ -92,6 +103,10 @@ class Surat_keluar extends CI_Controller {
         finfo_close($finfo);
         if (!in_array($mime, $allowed, TRUE)) {
             echo json_encode(array('success' => FALSE, 'error' => 'File harus berupa gambar (JPG/PNG/WebP).'));
+            exit;
+        }
+        if ($_FILES['scan']['size'] > $this->config->item('ai_max_image_bytes', 'ai')) {
+            echo json_encode(array('success' => FALSE, 'error' => 'Ukuran gambar maksimal 8MB.'));
             exit;
         }
 
@@ -107,9 +122,15 @@ class Surat_keluar extends CI_Controller {
 
         $teks = NULL;
         $galat_terakhir = '';
+        $mulai = microtime(TRUE);
+
         for ($siklus = 1; $siklus <= 2 && $teks === NULL; $siklus++) {
-            if ($siklus > 1) { sleep(2); }
+            if ($siklus > 1) {
+                if ((microtime(TRUE) - $mulai) > 35) { break; }
+                sleep(1);
+            }
             foreach ($models as $m) {
+                if ((microtime(TRUE) - $mulai) > 45) { break 2; }
                 $payload = array(
                     'model' => $m,
                     'max_tokens' => 3000,
@@ -127,21 +148,24 @@ class Surat_keluar extends CI_Controller {
                 $ch = curl_init($endpoint);
                 curl_setopt_array($ch, array(
                     CURLOPT_RETURNTRANSFER => TRUE,
+                    CURLOPT_CONNECTTIMEOUT => 10,
                     CURLOPT_TIMEOUT => $timeout,
+                    CURLOPT_SSL_VERIFYPEER => TRUE,
                     CURLOPT_POST => TRUE,
                     CURLOPT_POSTFIELDS => json_encode($payload),
                     CURLOPT_HTTPHEADER => array(
                         'Content-Type: application/json',
                         'Authorization: Bearer ' . $api_key,
-                        'HTTP-Referer: http://localhost/arsip_surat',
-                        'X-Title: Arsip Surat',
+                        'HTTP-Referer: ' . rtrim(base_url(), '/'),
+                        'X-Title: E-Arsip Yonif 203',
                     ),
                 ));
                 $response = curl_exec($ch);
                 $http_code = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+                $curl_err  = curl_error($ch);
                 curl_close($ch);
 
-                if ($response === FALSE) { $galat_terakhir = 'Gagal terhubung ke layanan AI.'; continue; }
+                if ($response === FALSE) { $galat_terakhir = 'Gagal terhubung ke layanan AI: ' . $curl_err; continue; }
                 $hasil = json_decode($response, TRUE);
                 if ($http_code === 200 && isset($hasil['choices'][0]['message']['content'])) {
                     $teks = $hasil['choices'][0]['message']['content'];

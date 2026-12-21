@@ -105,6 +105,11 @@ if (!function_exists('require_login')) {
     {
         $CI =& get_instance();
         if (!$CI->session->userdata('logged_in')) {
+            if ($CI->router && $CI->router->fetch_method() === 'baca_scan') {
+                header('Content-Type: application/json; charset=utf-8');
+                echo json_encode(array('success' => FALSE, 'error' => 'Sesi login telah berakhir. Silakan muat ulang halaman dan login kembali.'));
+                exit;
+            }
             $CI->session->set_flashdata('error', 'Anda harus login terlebih dahulu!');
             redirect('auth');
             exit;
@@ -122,6 +127,12 @@ if (!function_exists('require_permission')) {
     function require_permission($modul, $aksi, $fallback = 'dashboard')
     {
         if (!user_can($modul, $aksi)) {
+            $CI =& get_instance();
+            if ($CI->router && $CI->router->fetch_method() === 'baca_scan') {
+                header('Content-Type: application/json; charset=utf-8');
+                echo json_encode(array('success' => FALSE, 'error' => 'Anda tidak memiliki izin untuk menggunakan fitur AI ini.'));
+                exit;
+            }
             // Jika memang belum login, ke halaman login; jika sudah login tapi
             // tidak berhak, cukup dialihkan (tidak menampilkan pesan error membingungkan)
             if (!is_logged_in()) {
