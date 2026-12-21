@@ -17,6 +17,42 @@ if (!function_exists('_ai_env')) {
         if (isset($_SERVER[$name]) && trim((string) $_SERVER[$name]) !== '') {
             return trim((string) $_SERVER[$name]);
         }
+
+        $target = strtoupper(trim((string) $name));
+        $all = getenv();
+        if (is_array($all)) {
+            foreach ($all as $k => $v) {
+                if (strtoupper(trim((string) $k)) === $target && trim((string) $v) !== '') {
+                    return trim((string) $v);
+                }
+            }
+        }
+        foreach (array($_ENV, $_SERVER) as $arr) {
+            if (!is_array($arr)) {
+                continue;
+            }
+            foreach ($arr as $k => $v) {
+                if (is_string($v) && strtoupper(trim((string) $k)) === $target && trim($v) !== '') {
+                    return trim($v);
+                }
+            }
+        }
+        if (@is_readable('/proc/self/environ')) {
+            $raw = @file_get_contents('/proc/self/environ');
+            if ($raw !== FALSE && $raw !== '') {
+                foreach (explode("\0", $raw) as $entry) {
+                    $pos = strpos($entry, '=');
+                    if ($pos === FALSE) {
+                        continue;
+                    }
+                    $k = strtoupper(trim(substr($entry, 0, $pos)));
+                    $v = trim(substr($entry, $pos + 1));
+                    if ($k === $target && $v !== '') {
+                        return $v;
+                    }
+                }
+            }
+        }
         return '';
     }
 }

@@ -44,7 +44,8 @@ class Ai_scanner
         $groq_key    = $this->_cfg_or_env('groq_api_key', 'GROQ_API_KEY');
 
         if (!$openai_key && !$gemini_key && !$groq_key) {
-            return array('success' => FALSE, 'error' => 'API key AI belum dikonfigurasi (OPENAI_API_KEY).');
+            $info = $this->_diagnostik_env();
+            return array('success' => FALSE, 'error' => 'API key AI belum dikonfigurasi (OPENAI_API_KEY).' . ($info ? ' [' . $info . ']' : ''));
         }
 
         $b64      = base64_encode(file_get_contents($file['tmp_name']));
@@ -142,6 +143,12 @@ class Ai_scanner
         if ($val !== '') {
             return $val;
         }
+        if (function_exists('_ai_env')) {
+            $val = _ai_env($env_key);
+            if ($val !== '') {
+                return $val;
+            }
+        }
         $val = getenv($env_key);
         if ($val !== FALSE && trim((string) $val) !== '') {
             return trim((string) $val);
@@ -153,6 +160,49 @@ class Ai_scanner
             return trim((string) $_SERVER[$env_key]);
         }
         return '';
+    }
+
+    private function _diagnostik_env()
+    {
+        $keys = array();
+        $sources = array(getenv(), $_ENV, $_SERVER);
+        foreach ($sources as $src) {
+            if (!is_array($src)) {
+                continue;
+            }
+            foreach ($src as $k => $v) {
+                if (!is_string($k)) {
+                    continue;
+                }
+                if (stripos($k, 'OPENAI') !== FALSE || stripos($k, 'AI_') !== FALSE) {
+                    $keys[trim($k)] = (is_string($v) && trim($v) !== '') ? 'isi' : 'kosong';
+                }
+            }
+        }
+        if (@is_readable('/proc/self/environ')) {
+            $raw = @file_get_contents('/proc/self/environ');
+            if ($raw !== FALSE && $raw !== '') {
+                foreach (explode("\0", $raw) as $entry) {
+                    $pos = strpos($entry, '=');
+                    if ($pos === FALSE) {
+                        continue;
+                    }
+                    $k = substr($entry, 0, $pos);
+                    $v = substr($entry, $pos + 1);
+                    if (stripos($k, 'OPENAI') !== FALSE || stripos($k, 'AI_') !== FALSE) {
+                        $keys[trim($k)] = (trim($v) !== '') ? 'isi' : 'kosong';
+                    }
+                }
+            }
+        }
+        if (empty($keys)) {
+            return 'env OPENAI_* tidak ditemukan di container';
+        }
+        $parts = array();
+        foreach ($keys as $k => $st) {
+            $parts[] = $k . ':' . $st;
+        }
+        return implode(', ', $parts);
     }
 
     private function _panggil_gemini($api_key, $model, $prompt, $mime, $b64, $timeout)
