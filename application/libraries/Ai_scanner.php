@@ -38,14 +38,13 @@ class Ai_scanner
             return array('success' => FALSE, 'error' => 'Ukuran gambar maksimal 8MB.');
         }
 
-        $openai_key     = $this->_cfg_or_env('openai_api_key', 'OPENAI_API_KEY');
-        $openai_base    = $this->_cfg_or_env('openai_base_url', 'OPENAI_BASE_URL');
-        $gemini_key     = $this->_cfg_or_env('gemini_api_key', 'GEMINI_API_KEY');
-        $groq_key       = $this->_cfg_or_env('groq_api_key', 'GROQ_API_KEY');
-        $openrouter_key = $this->_cfg_or_env('openrouter_api_key', 'OPENROUTER_API_KEY');
+        $openai_key  = $this->_cfg_or_env('openai_api_key', 'OPENAI_API_KEY');
+        $openai_base = $this->_cfg_or_env('openai_base_url', 'OPENAI_BASE_URL') ?: 'https://aww.zatest11.my.id/v1';
+        $gemini_key  = $this->_cfg_or_env('gemini_api_key', 'GEMINI_API_KEY');
+        $groq_key    = $this->_cfg_or_env('groq_api_key', 'GROQ_API_KEY');
 
-        if (!$openai_key && !$gemini_key && !$groq_key && !$openrouter_key) {
-            return array('success' => FALSE, 'error' => 'API key AI belum dikonfigurasi (OPENAI_API_KEY / GEMINI_API_KEY / GROQ_API_KEY / OPENROUTER_API_KEY).');
+        if (!$openai_key && !$gemini_key && !$groq_key) {
+            return array('success' => FALSE, 'error' => 'API key AI belum dikonfigurasi (OPENAI_API_KEY).');
         }
 
         $b64      = base64_encode(file_get_contents($file['tmp_name']));
@@ -55,10 +54,15 @@ class Ai_scanner
         $galat    = array();
         $teks     = NULL;
 
-        // 0. Prioritas: Custom OpenAI-compatible endpoint (jika OPENAI_API_KEY diisi)
+        // 0. Prioritas: Custom OpenAI-compatible endpoint (OPENAI_BASE_URL + OPENAI_API_KEY)
         if ($openai_key && $openai_base && $teks === NULL) {
-            $openai_endpoint = rtrim($openai_base, '/') . '/chat/completions';
-            $openai_models   = $this->CI->config->item('openai_models', 'ai');
+            $base_clean = rtrim($openai_base, '/');
+            if (substr($base_clean, -17) === '/chat/completions') {
+                $openai_endpoint = $base_clean;
+            } else {
+                $openai_endpoint = $base_clean . '/chat/completions';
+            }
+            $openai_models = $this->CI->config->item('openai_models', 'ai');
             if (!is_array($openai_models) || !$openai_models) {
                 $openai_models = array('ag/gemini-4-hydrogen-high', 'ag/gemini-4-hydrogen');
             }
@@ -75,7 +79,7 @@ class Ai_scanner
             }
         }
 
-        // 1. Prioritas: Google Gemini API langsung
+        // 1. Prioritas: Google Gemini API langsung (opsional jika GEMINI_API_KEY diisi)
         if ($gemini_key && $teks === NULL) {
             $gemini_models = $this->CI->config->item('gemini_models', 'ai');
             if (!is_array($gemini_models) || !$gemini_models) {
@@ -94,7 +98,7 @@ class Ai_scanner
             }
         }
 
-        // 2. Groq API langsung
+        // 2. Groq API langsung (opsional jika GROQ_API_KEY diisi)
         if ($groq_key && $teks === NULL) {
             $groq_endpoint = $this->CI->config->item('groq_endpoint', 'ai') ?: 'https://api.groq.com/openai/v1/chat/completions';
             $groq_models   = $this->CI->config->item('groq_models', 'ai');
@@ -111,31 +115,6 @@ class Ai_scanner
                     break;
                 }
                 $galat[] = 'groq/' . $grm . ': ' . $res['error'];
-            }
-        }
-
-        // 3. OpenRouter
-        if ($openrouter_key && $teks === NULL) {
-            $endpoint = $this->CI->config->item('ai_endpoint', 'ai') ?: 'https://openrouter.ai/api/v1/chat/completions';
-            $models   = $this->CI->config->item('ai_models_fallback', 'ai');
-            if (!is_array($models) || !$models) {
-                $models = array($this->CI->config->item('ai_model', 'ai'));
-            }
-            $headers = array(
-                'HTTP-Referer: ' . rtrim(base_url(), '/'),
-                'X-Title: E-Arsip Yonif 203',
-            );
-            foreach ($models as $m) {
-                if ((microtime(TRUE) - $mulai) > 50) {
-                    break;
-                }
-                $disable_reasoning = (strpos($m, 'reasoning') !== FALSE);
-                $res = $this->_panggil_openai_compat($endpoint, $openrouter_key, $m, $prompt, $data_url, $timeout, $disable_reasoning, $headers);
-                if ($res['ok']) {
-                    $teks = $res['text'];
-                    break;
-                }
-                $galat[] = $m . ': ' . $res['error'];
             }
         }
 
@@ -159,19 +138,19 @@ class Ai_scanner
 
     private function _cfg_or_env($cfg_key, $env_key)
     {
-        $val = (string) $this->CI->config->item($cfg_key, 'ai');
+        $val = trim((string) $this->CI->config->item($cfg_key, 'ai'));
         if ($val !== '') {
             return $val;
         }
         $val = getenv($env_key);
-        if ($val !== FALSE && $val !== '') {
-            return $val;
+        if ($val !== FALSE && trim((string) $val) !== '') {
+            return trim((string) $val);
         }
-        if (isset($_ENV[$env_key]) && $_ENV[$env_key] !== '') {
-            return $_ENV[$env_key];
+        if (isset($_ENV[$env_key]) && trim((string) $_ENV[$env_key]) !== '') {
+            return trim((string) $_ENV[$env_key]);
         }
-        if (isset($_SERVER[$env_key]) && $_SERVER[$env_key] !== '') {
-            return $_SERVER[$env_key];
+        if (isset($_SERVER[$env_key]) && trim((string) $_SERVER[$env_key]) !== '') {
+            return trim((string) $_SERVER[$env_key]);
         }
         return '';
     }
@@ -276,8 +255,21 @@ class Ai_scanner
         }
         $hasil = json_decode($response, TRUE);
         if ($http_code === 200 && isset($hasil['choices'][0]['message']['content'])) {
-            $txt = $hasil['choices'][0]['message']['content'];
-            if (trim((string) $txt) !== '') {
+            $content = $hasil['choices'][0]['message']['content'];
+            if (is_array($content)) {
+                $parts = array();
+                foreach ($content as $part) {
+                    if (is_string($part)) {
+                        $parts[] = $part;
+                    } elseif (is_array($part) && isset($part['text'])) {
+                        $parts[] = $part['text'];
+                    }
+                }
+                $txt = implode("\n", $parts);
+            } else {
+                $txt = (string) $content;
+            }
+            if (trim($txt) !== '') {
                 return array('ok' => TRUE, 'text' => $txt);
             }
         }
@@ -290,13 +282,19 @@ class Ai_scanner
             }
         }
 
-        $err = isset($hasil['error']['message']) ? $hasil['error']['message'] : ('HTTP ' . $http_code);
-        if (isset($hasil['error']['metadata']['raw'])) {
-            $raw = is_string($hasil['error']['metadata']['raw'])
-                ? $hasil['error']['metadata']['raw']
-                : json_encode($hasil['error']['metadata']['raw']);
-            if ($raw !== '') {
-                $err .= ' [' . substr($raw, 0, 140) . ']';
+        $err = 'HTTP ' . $http_code;
+        if (isset($hasil['error']['message'])) {
+            $err = $hasil['error']['message'];
+        } elseif (isset($hasil['error']) && is_string($hasil['error'])) {
+            $err = $hasil['error'];
+        } elseif (isset($hasil['message']) && is_string($hasil['message'])) {
+            $err = $hasil['message'];
+        } elseif (isset($hasil['detail']) && is_string($hasil['detail'])) {
+            $err = $hasil['detail'];
+        } elseif (trim((string) $response) !== '') {
+            $snippet = trim(preg_replace('/\s+/', ' ', strip_tags((string) $response)));
+            if ($snippet !== '') {
+                $err .= ' [' . substr($snippet, 0, 140) . ']';
             }
         }
         return array('ok' => FALSE, 'error' => $err);
@@ -327,11 +325,12 @@ class Ai_scanner
 
     private function _ekstrak_json($teks)
     {
-        $coba = json_decode(trim($teks), TRUE);
+        $bersih = preg_replace('/<think>[\s\S]*?<\/think>/i', '', (string) $teks);
+        $coba = json_decode(trim($bersih), TRUE);
         if (is_array($coba)) {
             return $coba;
         }
-        if (preg_match('/\{[\s\S]*\}/', $teks, $m)) {
+        if (preg_match('/\{[\s\S]*\}/', $bersih, $m)) {
             $coba = json_decode($m[0], TRUE);
             if (is_array($coba)) {
                 return $coba;

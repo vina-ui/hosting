@@ -61,7 +61,7 @@ class Surat extends CI_Controller
     }
 
     /**
-     * Membaca scan surat secara otomatis dengan AI (OpenRouter) lalu
+     * Membaca scan surat secara otomatis dengan AI (OpenAI-compatible) lalu
      * mengembalikan kolom yang terbaca sebagai JSON untuk mengisi form.
      * Dipanggil lewat AJAX dari form tambah surat masuk.
      */

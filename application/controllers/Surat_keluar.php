@@ -59,7 +59,7 @@ class Surat_keluar extends CI_Controller {
     }
 
     /**
-     * Membaca scan surat keluar dengan AI (OpenRouter) lalu
+     * Membaca scan surat keluar dengan AI (OpenAI-compatible) lalu
      * mengembalikan kolom terbaca sebagai JSON. Dipanggil AJAX dari form.
      */
     public function baca_scan()
