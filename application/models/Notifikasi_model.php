@@ -12,6 +12,7 @@ class Notifikasi_model extends CI_Model
     {
         $this->db->where('id_user', $id_user);
         $this->db->order_by('waktu', 'DESC');
+        $this->db->order_by('id_notifikasi', 'DESC');
         $this->db->limit($limit);
         return $this->db->get('notifikasi')->result_array();
     }
@@ -99,7 +100,9 @@ class Notifikasi_model extends CI_Model
             }
             $penerima = array_unique(array_filter($penerima));
 
-            $tgl = date('d/m/Y', strtotime($d['tenggat']));
+            $ts = strtotime($d['tenggat']);
+            $bulan_id = array(1 => 'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember');
+            $tgl = date('j', $ts) . ' ' . $bulan_id[(int) date('n', $ts)] . ' ' . date('Y', $ts);
             $pesan = $terlambat
                 ? 'PERINGATAN: tugas surat ' . $d['no_surat'] . ' terlambat (tenggat ' . $tgl . ').'
                 : 'Pengingat: tugas surat ' . $d['no_surat'] . ' mendekati tenggat ' . $tgl . '.';

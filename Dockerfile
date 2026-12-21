@@ -1,5 +1,10 @@
 FROM php:8.2-apache
 
+# Set timezone container & PHP ke WIB (Asia/Jakarta)
+ENV TZ=Asia/Jakarta
+RUN ln -snf /usr/share/zoneinfo/Asia/Jakarta /etc/localtime && echo Asia/Jakarta > /etc/timezone \
+    && echo "date.timezone = Asia/Jakarta" > /usr/local/etc/php/conf.d/timezone.ini
+
 # Aktifkan mod_rewrite (CI3)
 RUN a2enmod rewrite
 

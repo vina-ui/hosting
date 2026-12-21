@@ -129,12 +129,23 @@
 
             <!-- Daftar Notifikasi -->
             <div class="animate-enter delay-100" style="max-width: 800px;">
-                <?php if (!empty($daftar)): ?>
+                <?php
+                $bulan_id = array(
+                    1 => 'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
+                    'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'
+                );
+                if (!empty($daftar)):
+                ?>
                     <ul style="list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 12px;">
-                        <?php foreach ($daftar as $n): ?>
+                        <?php foreach ($daftar as $n):
+                            $ts_notif = strtotime($n['waktu']);
+                            $waktu_tampil = $ts_notif
+                                ? (date('d', $ts_notif) . ' ' . $bulan_id[(int) date('n', $ts_notif)] . ' ' . date('Y, H:i', $ts_notif) . ' WIB')
+                                : html_escape($n['waktu']);
+                        ?>
                             <li class="glass-panel" style="padding: 16px 20px; border-left: 4px solid <?= $n['dibaca'] ? 'rgba(0,0,0,0.1)' : '#b8892f' ?>; <?= $n['dibaca'] ? 'opacity: 0.7;' : '' ?> transition: 0.3s;" onmouseover="this.style.background='rgba(255,255,255,0.85)'" onmouseout="this.style.background='rgba(255,255,255,0.6)'">
-                                <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 16px;">
-                                    <div style="display: flex; gap: 12px; align-items: flex-start;">
+                                <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; flex-wrap: wrap;">
+                                    <div style="display: flex; gap: 12px; align-items: flex-start; flex: 1; min-width: 220px;">
                                         <!-- Ikon Lonceng/Bintang -->
                                         <div style="margin-top: 2px;">
                                             <?php if (!$n['dibaca']): ?>
@@ -165,8 +176,8 @@
                                         </div>
                                     </div>
                                     
-                                    <span class="font-mono-code" style="font-size: 0.75rem; color: #6b7280; white-space: nowrap;">
-                                        <?= date('d/m/Y H:i', strtotime($n['waktu'])) ?>
+                                    <span class="font-mono-code" style="font-size: 0.75rem; color: #6b7280; white-space: nowrap; flex-shrink: 0;">
+                                        <?= $waktu_tampil ?>
                                     </span>
                                 </div>
                             </li>
